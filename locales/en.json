@@ -35,11 +35,13 @@
     "langEn": "English"
   },
   "widget": {
-    "title": "Today",
     "publicHoliday": "Public holiday",
     "schoolHoliday": "School vacation",
     "none": "None",
-    "inDays": "In __days__ day(s)",
-    "endsInDays": "Ends in __days__ day(s)"
+    "inDaysOne": "In __days__ day",
+    "inDaysOther": "In __days__ days",
+    "endsInDaysOne": "Ends in __days__ day",
+    "endsInDaysOther": "Ends in __days__ days",
+    "loadError": "Could not load data"
   }
 }
