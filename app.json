@@ -501,7 +501,7 @@
         "en": "Today",
         "fr": "Aujourd'hui"
       },
-      "height": "60%",
+      "height": 86,
       "transparent": false,
       "api": {
         "getSummary": {

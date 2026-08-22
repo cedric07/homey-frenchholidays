@@ -5,20 +5,59 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <script type="text/javascript" src="/homey.js"></script>
   <style>
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    html, body {
       margin: 0;
-      padding: 12px 14px;
-      font-size: 14px;
-      line-height: 1.4;
+      height: 100%;
+      overflow: hidden;
     }
-    .row { margin-bottom: 8px; }
-    .label { opacity: 0.65; font-size: 12px; }
-    .value { font-weight: 600; }
+
+    #root {
+      display: flex;
+      flex-direction: row;
+      align-items: flex-start;
+      gap: var(--homey-su-4);
+      min-width: 0;
+    }
+
+    .col {
+      flex: 1 1 0;
+      min-width: 0;
+    }
+
+    .col + .col {
+      border-left: var(--homey-line-light);
+      padding-left: var(--homey-su-4);
+    }
+
+    .value {
+      word-break: break-word;
+    }
+
+    .meta {
+      color: var(--homey-text-color-light);
+    }
+
+    .muted {
+      color: var(--homey-text-color-light);
+    }
+
+    .dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      margin-right: var(--homey-su-2);
+      border-radius: 50%;
+      background: var(--homey-color-blue);
+      vertical-align: 1px;
+    }
+
+    .error {
+      color: var(--homey-text-color-danger);
+    }
   </style>
 </head>
-<body>
-  <div id="content"></div>
+<body class="homey-widget">
+  <div id="root"></div>
   <script type="text/javascript">
     function esc(text) {
       const d = document.createElement('div');
@@ -26,42 +65,95 @@
       return d.innerHTML;
     }
 
-    function render(data, Homey) {
-      const ph = data.publicHoliday || {};
-      const sh = data.schoolHoliday || {};
+    function daysLabel(Homey, key, days) {
+      const n = Number(days);
+      const suffix = n === 1 ? 'One' : 'Other';
+      return Homey.__('widget.' + key + suffix, { days: n });
+    }
 
-      let schoolText = Homey.__('widget.none');
+    function buildSchoolBlock(data, Homey) {
+      const sh = data.schoolHoliday || {};
+      let value = Homey.__('widget.none');
+      let meta = '';
+      let active = false;
+
       if (sh.isActive && sh.currentLabel) {
-        schoolText = sh.currentLabel;
+        value = sh.currentLabel;
+        active = true;
         if (sh.daysUntilEnd != null) {
-          schoolText += ' (' + Homey.__('widget.endsInDays', { days: sh.daysUntilEnd }) + ')';
+          meta = daysLabel(Homey, 'endsInDays', sh.daysUntilEnd);
         }
       } else if (sh.nextLabel && sh.daysUntilNext != null) {
-        schoolText = sh.nextLabel + ' (' + Homey.__('widget.inDays', { days: sh.daysUntilNext }) + ')';
+        value = sh.nextLabel;
+        meta = daysLabel(Homey, 'inDays', sh.daysUntilNext);
+      } else if (sh.nextLabel) {
+        value = sh.nextLabel;
       }
 
-      let holidayText = Homey.__('widget.none');
-      if (ph.isHoliday && ph.label) holidayText = ph.label;
-      else if (ph.nextLabel && ph.daysUntilNext != null) {
-        holidayText = ph.nextLabel + ' (' + Homey.__('widget.inDays', { days: ph.daysUntilNext }) + ')';
+      return {
+        label: Homey.__('widget.schoolHoliday'),
+        value,
+        meta,
+        active,
+        isNone: !sh.isActive && !sh.nextLabel,
+      };
+    }
+
+    function buildHolidayBlock(data, Homey) {
+      const ph = data.publicHoliday || {};
+      let value = Homey.__('widget.none');
+      let meta = '';
+      let active = false;
+
+      if (ph.isHoliday && ph.label) {
+        value = ph.label;
+        active = true;
+      } else if (ph.nextLabel && ph.daysUntilNext != null) {
+        value = ph.nextLabel;
+        meta = daysLabel(Homey, 'inDays', ph.daysUntilNext);
+      } else if (ph.nextLabel) {
+        value = ph.nextLabel;
       }
 
-      document.getElementById('content').innerHTML =
-        '<div class="row"><div class="label">' + esc(Homey.__('widget.schoolHoliday')) + '</div>' +
-        '<div class="value">' + esc(schoolText) + '</div></div>' +
-        '<div class="row"><div class="label">' + esc(Homey.__('widget.publicHoliday')) + '</div>' +
-        '<div class="value">' + esc(holidayText) + '</div></div>';
+      return {
+        label: Homey.__('widget.publicHoliday'),
+        value,
+        meta,
+        active,
+        isNone: !ph.isHoliday && !ph.nextLabel,
+      };
+    }
+
+    function colHtml(block) {
+      const valueClass = block.isNone ? 'value muted homey-text-regular' : 'value homey-text-medium';
+      const dot = block.active ? '<span class="dot" aria-hidden="true"></span>' : '';
+
+      return (
+        '<div class="col">'
+        + '<div class="homey-text-small-light">' + esc(block.label) + '</div>'
+        + '<div class="' + valueClass + '">' + dot + esc(block.value) + '</div>'
+        + (block.meta ? '<div class="meta homey-text-small">' + esc(block.meta) + '</div>' : '')
+        + '</div>'
+      );
+    }
+
+    function render(data, Homey) {
+      const root = document.getElementById('root');
+      root.innerHTML =
+        colHtml(buildSchoolBlock(data, Homey))
+        + colHtml(buildHolidayBlock(data, Homey));
     }
 
     function onHomeyReady(Homey) {
       Homey.api('GET', '/', null)
-        .then((data) => {
+        .then(function (data) {
           render(data, Homey);
-          Homey.ready({ height: 110 });
+          Homey.ready();
         })
-        .catch(() => {
-          document.getElementById('content').textContent = '…';
-          Homey.ready({ height: 80 });
+        .catch(function () {
+          document.getElementById('root').innerHTML =
+            '<p class="homey-text-regular error">' + esc(Homey.__('widget.loadError')) + '</p>';
+          Homey.ready();
         });
     }
   </script>

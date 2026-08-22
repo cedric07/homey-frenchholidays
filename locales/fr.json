@@ -35,11 +35,13 @@
     "langEn": "Anglais"
   },
   "widget": {
-    "title": "Aujourd'hui",
     "publicHoliday": "Jour férié",
     "schoolHoliday": "Vacances scolaires",
     "none": "Aucun",
-    "inDays": "Dans __days__ jour(s)",
-    "endsInDays": "Fin dans __days__ jour(s)"
+    "inDaysOne": "Dans __days__ jour",
+    "inDaysOther": "Dans __days__ jours",
+    "endsInDaysOne": "Fin dans __days__ jour",
+    "endsInDaysOther": "Fin dans __days__ jours",
+    "loadError": "Impossible de charger les données"
   }
 }
