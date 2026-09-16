@@ -25,5 +25,9 @@
   "1.1.5": {
     "en": "Redesigned Today dashboard widget: side-by-side layout, Homey styling, and proper day plurals.",
     "fr": "Widget Dashboard Aujourd'hui repensé : disposition côte à côte, style Homey et pluriel jour/jours corrigé."
+  },
+  "1.1.6": {
+    "en": "Link Homey Community topic from the App Store page.",
+    "fr": "Lien vers le topic Homey Community depuis la page App Store."
   }
 }
