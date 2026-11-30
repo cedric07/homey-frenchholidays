@@ -2,6 +2,9 @@
   "name": "com.cedric07.frenchholidays",
   "version": "1.0.0",
   "main": "app.js",
+  "engines": {
+    "node": ">=18"
+  },
   "scripts": {
     "lint": "eslint --ext .js,.ts --ignore-path .gitignore .",
     "test": "node --test test/*.test.js"

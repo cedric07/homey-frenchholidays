@@ -18,14 +18,15 @@ function createService(initialSettings = {}) {
 function snapshot(date, { publicHoliday = {}, schoolHoliday = {} } = {}) {
   return {
     date,
-    publicHoliday: Object.assign({
+    publicHoliday: {
       isHoliday: false,
       label: null,
       nextLabel: null,
       daysUntilNext: null,
       isHolidayTomorrow: false,
-    }, publicHoliday),
-    schoolHoliday: Object.assign({
+      ...publicHoliday,
+    },
+    schoolHoliday: {
       isActive: false,
       currentLabel: null,
       nextLabel: null,
@@ -33,7 +34,8 @@ function snapshot(date, { publicHoliday = {}, schoolHoliday = {} } = {}) {
       daysUntilEnd: null,
       startsToday: false,
       endedToday: false,
-    }, schoolHoliday),
+      ...schoolHoliday,
+    },
   };
 }
 
